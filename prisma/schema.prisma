@@ -1,0 +1,89 @@
+// Telebot-RS Database Schema
+// Emotionally intelligent relationship bot for couples
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// User represents a single Telegram user
+model User {
+  id             String   @id @default(cuid())
+  telegramUserId BigInt   @unique
+  displayName    String?
+  timezone       String   @default("UTC")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relationships where this user is user1
+  relationshipsAsUser1 Relationship[] @relation("User1")
+  // Relationships where this user is user2
+  relationshipsAsUser2 Relationship[] @relation("User2")
+
+  // Entries created by this user
+  entries Entry[]
+
+  // Invite tokens created by this user
+  inviteTokens InviteToken[]
+}
+
+// Relationship links two users together
+// For v1, each user has exactly one relationship
+// Future: can extend to support multiple relationships, groups
+model Relationship {
+  id        String   @id @default(cuid())
+  user1Id   String
+  user2Id   String?  // Nullable until partner joins via invite
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user1 User  @relation("User1", fields: [user1Id], references: [id])
+  user2 User? @relation("User2", fields: [user2Id], references: [id])
+
+  // All entries in this relationship
+  entries Entry[]
+
+  // Invite tokens for this relationship
+  inviteTokens InviteToken[]
+
+  @@unique([user1Id, user2Id])
+}
+
+// Entry represents a single check-in (win, goal, or mood)
+model Entry {
+  id             String    @id @default(cuid())
+  relationshipId String
+  userId         String
+  type           String    // "win" | "goal" | "mood"
+  text           String
+  moodScore      Int?      // 1-5, only for mood entries
+  createdAt      DateTime  @default(now())
+
+  relationship Relationship @relation(fields: [relationshipId], references: [id])
+  user         User         @relation(fields: [userId], references: [id])
+
+  @@index([relationshipId, createdAt])
+  @@index([userId, createdAt])
+}
+
+// InviteToken for relationship linking
+// User1 creates a token, sends link to partner, partner uses token to join
+model InviteToken {
+  id             String    @id @default(cuid())
+  token          String    @unique
+  relationshipId String
+  createdById    String
+  expiresAt      DateTime
+  usedAt         DateTime?
+  createdAt      DateTime  @default(now())
+
+  relationship Relationship @relation(fields: [relationshipId], references: [id])
+  createdBy    User         @relation(fields: [createdById], references: [id])
+
+  @@index([token])
+}
+

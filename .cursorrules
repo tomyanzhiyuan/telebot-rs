@@ -1,0 +1,105 @@
+# Telebot-RS: Emotionally Intelligent Relationship Bot
+
+## Project Purpose
+
+This is a **1:1 relationship bot** for long-distance couples that:
+- Collects voluntary, lightweight check-ins (tiny wins, mood, goals)
+- Generates emotionally supportive reflections for the partner
+- Builds a shared sense of presence despite distance and time zones
+- Feels warm, safe, and personal — NOT a nagging task manager
+
+## Architecture Principles
+
+### Privacy-First
+- Only process what users explicitly send to the bot
+- No scraping, no hidden logging, no screen recording
+- Limit data collection to what's necessary
+
+### Low LLM Usage
+- Use templates + simple logic for 80% of responses
+- Reserve LLM calls for: complex emotional situations, weekly summaries, edge cases
+- All LLM usage goes through `src/services/ai.ts` for easy toggle/swap
+
+### Low Friction UX
+- Infer context from Telegram `user_id` — never ask "who is this about?"
+- My entry → for her to see in reflections
+- Her entry → for me to see in reflections
+
+## Directory Structure
+
+```
+src/
+├── bot/           # Telegram-specific code (handlers, commands, middleware)
+├── domain/        # Business logic (relationships, entries, onboarding)
+├── services/      # External services (AI, cron scheduler)
+├── db/            # Prisma client, schema, migrations
+└── index.ts       # Entry point
+```
+
+## Tech Stack
+
+- **Language**: TypeScript (strict mode)
+- **Runtime**: Node.js
+- **Telegram**: grammY
+- **Database**: Prisma ORM + SQLite (for now)
+- **AI**: OpenAI (wrapped in service layer)
+
+## Coding Conventions
+
+### General
+- Prefer `async/await` over raw promises
+- Use TypeScript strict mode — no `any` types without justification
+- Write small, composable functions
+- Add basic error handling and logging
+- Keep files focused and under 200 lines when possible
+
+### File Organization
+- **Prefer editing existing files** over creating many new ones
+- Keep responsibilities separated by domain
+- Do NOT mix Telegram code with business logic
+- Avoid adding heavy dependencies unless necessary
+
+### Naming
+- Files: `kebab-case.ts`
+- Types/Interfaces: `PascalCase`
+- Functions/Variables: `camelCase`
+- Constants: `SCREAMING_SNAKE_CASE`
+
+### Imports
+- Use named exports over default exports
+- Group imports: external deps → internal modules → types
+
+## AI Service Rules
+
+- ALL LLM calls go through `src/services/ai.ts`
+- The service must be easily toggleable (env var `ENABLE_LLM`)
+- Provide fallback template responses when LLM is disabled
+- Log all LLM calls for cost monitoring
+
+## Schema Design Notes
+
+The schema is designed for extensibility:
+- `User` has a unique `telegramUserId` for Telegram integration
+- `Relationship` links two users — can extend to groups later
+- `Entry` is polymorphic (`win | goal | mood`) with optional fields
+
+Future extensions (do NOT build yet, just keep in mind):
+- Multiple relationships per user
+- Group spaces / friend circles
+- Social graph layer
+
+## Current MVP Scope (v1)
+
+1. User onboarding + relationship linking via invite token
+2. Commands: `/win`, `/goal`, `/mood`
+3. Nightly template-based reflections sent to partners
+4. Text-only (voice can come later)
+
+## What NOT to Do
+
+- Don't overcomplicate the architecture
+- Don't introduce heavy frameworks (no NestJS for v1)
+- Don't build social graph features yet
+- Don't add features beyond the current MVP scope
+- Don't commit secrets to git
+

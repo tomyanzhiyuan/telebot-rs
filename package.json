@@ -1,0 +1,42 @@
+{
+  "name": "telebot-rs",
+  "version": "0.1.0",
+  "description": "Emotionally intelligent Telegram bot for long-distance couples",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:migrate": "prisma migrate dev",
+    "db:studio": "prisma studio",
+    "cron": "tsx src/services/cron.ts"
+  },
+  "keywords": [
+    "telegram",
+    "bot",
+    "relationship",
+    "couples"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "grammy": "^1.30.0",
+    "node-cron": "^3.0.3",
+    "openai": "^4.72.0",
+    "nanoid": "^5.0.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "@types/node-cron": "^3.0.11",
+    "prisma": "^5.22.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
+
